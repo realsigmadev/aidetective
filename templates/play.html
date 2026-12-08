@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Game</title>
+    <link rel=stylesheet href="{{ url_for('static', filename='play.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+        crossorigin="anonymous"></script>
+<h1 class="header">The Crime</h1>
+<h3 class="header">The {{ item }} went missing from {{ location }} during the {{ event }} between {{ time }}</h3>
+<h4 class="header">Questions left: {{ questions_left }}</h4><br><br>
+{% if is_made %}
+    <div class="alert theme-warning m-3" role="alert">
+        <p><i class="bi-exclamation-octagon fs-lg"></i> You have already asked this question, try a different one</p>
+    </div><br>
+{% endif %}
+{% if questions_left <= 0 %}
+    <div class="alert theme-warning m-3 " role="alert">
+        <p><i class="bi-exclamation-octagon fs-lg"></i> No questions left, you can review your notebook before making an
+            accusation.</p>
+    </div><br>
+{% endif %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col" style="max-width: 320px">
+            <div class="border rounded p-4">
+                <h4 class="text-uppercase fw-bold mb-3 pb-2 border-bottom fg-2 fst-italic">Suspects</h4>
+                <div class="list-group rounded-bottom">
+                    {% for name, job in jobs.items() %}
+                        <a href="?suspect={{ name }}"
+                           class="list-group-item list-group-item-action {{ "active" if name == suspect_chosen }} ">
+                            <div class="fw-bold">{{ name }}</div>
+                            <small>{{ jobs[name] }}</small>
+                        </a><br>
+
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col border p-5 rounded d-flex flex-column gap-3 scrollbottom "
+             style="overflow-y: scroll; max-height: 500px">
+
+            <h4 class="text-uppercase fw-bold mb-3 pb-2 border-bottom fg-primary fst-italic">Interrogation</h4>
+            {% if suspect_chosen %}
+                {% for entry in notebook %}
+                    {% if entry.name == suspect_chosen %}
+                        <div class="d-flex justify-content-end">
+                            <div class="card mb-5 h-100" style="max-width: 320px">
+                                <div class="card-body ">
+                                    <h4 class="card-title ">You asked:</h4>
+                                    <p class="card-text">{{ entry.question }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-start">
+                            <div class="card mb-5" style="max-width: 320px">
+                                <div class="card-body ">
+                                    <h4 class="card-title">{{ entry.name }}:</h4>
+
+                                    {% if loop.last %}
+                                        <p class="card-text fst-italic typewrite">{{ entry.answer }} </p>
+                                    {% else %}
+                                        <p class="card-text fst-italic">{{ entry.answer }} </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+            {% endif %}
+            {% if suspect_chosen %}
+                <p>Ask a question:</p>
+
+                {% for question in questions[suspect_chosen] %}
+                    <form method="post" action="/ask">
+
+                        <input hidden="hidden" name="suspect" value="{{ suspect_chosen }}">
+                        <input hidden="hidden" name="questionindex" value={{ loop.index0 }}>
+
+
+                        <button class="theme-info btn-subtle">{{ question.q }}</button>
+                        <br>
+                    </form>
+                {% endfor %}
+            {% else %}
+                <p>Choose a suspect to question them</p>
+            {% endif %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col border rounded p-4   " style=" max-height: 480px; overflow-y: scroll;">
+            <h4 class="text-uppercase fw-bold mb-3 pb-2 border-bottom fg-2 fst-italic">
+                Notebook</h4>
+            <div class="row row-cols-2 g-3">
+                {% for entry in notebook %}
+                    <div class="col">
+                        <div class="card border-2 border" style="max-width: 480px; max-height: 480px">
+                            <div class="card-body">
+                                <h4 class="card-title">{{ entry.name }}</h4>
+
+                                <p class="card-subtitle fg-3">{{ jobs[entry.name] }}</p>
+                                <p class="card-text fg-emphasis-info">Q: {{ entry.question }}</p>
+                                <p class="card-text fg-emphasis-success">A: {{ entry.answer }}</p>
+                                <form method="post" action="/pin">
+                                    <input type="hidden" name="entry-index" value="{{ loop.index0 }}">
+                                    <input type="hidden" name="suspect"
+                                           value="{{ suspect_chosen if suspect_chosen else "" }}">
+                                    <button type="submit"
+                                            class="btn btn-sm pinbtn {{ 'btn-solid theme-warning' if entry.pinned else 'btn-outline theme-secondary' }}">
+                                        <i class="bi {{ 'bi-pin-angle-fill' if entry.pinned else 'bi-pin-angle' }}"></i>
+
+                                    </button>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="col-8 border rounded p-4" style="overflow-y: scroll; max-height: 480px">
+            <h4 class="text-uppercase fw-bold mb-3 pb-2 border-bottom fg-primary fst-italic">
+                Pinned Notes</h4>
+            <div class="row row-cols-3 g-3">
+                {% for entry in notebook %}
+                    {% if entry.pinned %}
+                        <div class="col">
+                            <div class="card border border-2 m-4 p-4">
+                                <h4 class="card-title ">{{ entry.name }}</h4>
+
+                                <p class="card-subtitle fg-3">{{ jobs[entry.name] }}</p>
+                                <p class="card-text fg-emphasis-info">Q: {{ entry.question }}</p>
+                                <p class="card-text fg-emphasis-success">A: {{ entry.answer }}</p>
+                                <p class="card-text">{{ entry.note }}</p>
+                                {#                                <form>#}
+                                {#                                    <input hidden="hidden" value="{{ loop.index0 }}" name="pinnednotesi">#}
+                                {#                                    <button type="submit" class="btn btn-xs theme-accent theme-subtle"#}
+                                {#                                            data-bs-toggle="dialog" data-bs-target="#addnoteDialog">Add a note#}
+                                {#                                    </button>#}
+                                {#                                </form>#}
+                                <form method="post" action="/addnote">
+                                    <input hidden="hidden" value="{{ loop.index0 }}" name="pinnednotesi">
+                                    <button type="button" class="btn btn-xs theme-accent theme-subtle"
+                                            data-bs-toggle="dialog" data-bs-target="#addnoteDialog-{{ loop.index0 }}">
+                                        Add a note
+                                    </button>
+                                    <dialog class="dialog" id="addnoteDialog-{{ loop.index0 }}"
+                                            aria-labelledby="AddNote">
+                                        <div class="dialog-header">
+                                            <h1 class="dialog-title" id="DialogTitle">Add a note</h1>
+                                            <button type="button" class="btn-close" data-bs-dismiss="dialog"
+                                                    aria-label="Dismiss"></button>
+                                        </div>
+                                        <div class="dialog-body">
+                                            <p>Add a small specific note. (Only 0-50 characters)</p>
+                                            <div class="form-field">
+                                                <label for="fieldText" class="form-label">Note</label>
+                                                <input type="text" class="form-control" id="fieldText"
+                                                       name="notefornote"
+                                                       placeholder="Kyle's story doesnt match June's">
+                                            </div>
+                                        </div>
+                                        <div class="dialog-footer">
+                                            <button type="button" class="btn-solid theme-secondary"
+                                                    data-bs-dismiss="dialog">Close
+                                            </button>
+                                            <button type="submit" class="btn-solid theme-primary">Save</button>
+                                        </div>
+                                    </dialog>
+                                </form>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+<br>
+<div class="d-flex justify-content-center align-items-center">
+    <form method="get" action="/accuse">
+        <button type="submit" class="theme-success btn-solid m-5 mb-12 btn-styled hover-lift"
+                {% if notebook | length < 4 %}
+                disabled
+                {% endif %} >Make an accusation
+        </button>
+    </form>
+</div>
+
+
+<script src="{{ url_for('static', filename='play.js') }}"></script>
+</body>
+</html>

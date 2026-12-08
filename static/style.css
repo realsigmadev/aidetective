@@ -1,0 +1,40 @@
+body {
+    background-color: #202020;
+    margin: 0;
+}
+
+.header {
+    color: lightskyblue;
+    font-family: Avenir;
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 60px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 0;
+}
+
+#suspectlist {
+    color: azure;
+    font-family: Futura;
+    padding: 30px 60px;
+    margin-left: 20px;
+    font-size: 20px;
+    text-align: center;
+    list-style-position: inside;
+}
+
+form button {
+    /*margin-left: 50px;*/
+    background: linear-gradient(to right, beige, aliceblue);
+    corner-shape: superellipse(2);
+    border-color: chartreuse;
+    border-radius: 50px;
+    font-size: 20px;
+    font-family: AppleGothic;
+    padding: 3px;
+    display: block;
+    margin: 0 auto;
+}

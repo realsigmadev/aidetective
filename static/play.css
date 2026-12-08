@@ -1,0 +1,8 @@
+.header {
+    text-align: center;
+}
+
+body {
+    background: linear-gradient(135deg, #101010 0%, #0e0e0e 50%, #000000 100%);
+    min-height: 100vh;
+}

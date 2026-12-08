@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Detective</title>
+    <link rel=stylesheet href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="header">
+    <h1>Five Keys</h1>
+    <h4>Someone has stolen something. One is the thief. Question them to find the thief.</h4>
+</div>
+
+{% if jobs %}
+    <ol id="suspectlist">
+        {% for name, job in jobs.items() %}
+            <li>{{ name }} - {{ job }}</li>
+        {% endfor %}
+    </ol>
+{% endif %}
+
+<form method="post" action="/start">
+    <button type="submit">Begin</button>
+</form>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Accusing Somebody...</title>
+    <link rel=stylesheet href="{{ url_for('static', filename='accuse.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+</head>
+<body>
+<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+        crossorigin="anonymous"></script>
+<h1>Who are you going to accuse of being the liar?</h1>
+<form method="POST" name="accuseform" action="/accuse">
+
+    <div class="form-field" style="display: inline-block;">
+        <label for="liarsuspect" class="form-label">Who is the liar</label><br>
+        <select class="form-control" id="liarsuspect" name="liarsuspect" style="width:auto; display: inline-block;">
+            {% for suspect in suspects %}
+                <option value="{{ suspect }}">{{ suspect }}</option>
+            {% endfor %}
+
+        </select>
+    </div>
+    <br><br>
+
+    <div class="form-field" style="display: inline-block;">
+        <label for="whichsuspectsevidence" class="form-label">Who gave it away</label><br>
+        <select class="form-control" id="witnessuspect" name="witnessuspect"
+                style="width:auto; display: inline-block;">
+            {% for suspect in suspects %}
+                <option value="{{ suspect }}">{{ suspect }}</option>
+            {% endfor %}
+
+        </select>
+    </div>
+    <br><br>
+
+    <button type="submit" class="theme-success btn-solid btn-styled hover-lift">Submit the Answer</button>
+
+</form>
+</body>
+</html>

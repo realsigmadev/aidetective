@@ -1,0 +1,63 @@
+body {
+    font-family: Avenir;
+    text-align: center;
+    background-color: #252328;
+}
+
+label {
+    color: #ccc
+}
+
+h1 {
+    color: #eee
+}
+
+/*#suspectslist {*/
+/*    padding: 8px;*/
+/*    border: 1px solid #858585;*/
+/*    border-radius: 6px;*/
+/*    background-color: #2a2a2a;*/
+/*    color: #fafafa;*/
+
+/*    transition: all 0.2s ease-in-out;*/
+/*}*/
+
+/*#suspectslist:hover {*/
+/*    cursor: pointer;*/
+/*    border-color: #c9a96e;*/
+/*}*/
+
+#whosestatement {
+    padding: 8px;
+    border: 1px solid #858585;
+    border-radius: 6px;
+    background-color: #2a2a2a;
+    color: #fafafa;
+
+    transition: all 0.2s ease-in-out;
+
+}
+
+/*button {*/
+/*    border: none;*/
+/*    background: none;*/
+/*    font-family: Avenir;*/
+/*    font-size: 25px;*/
+/*    color: #d4cfc8;*/
+/*    transition: all 0.2s ease-out;*/
+/*}*/
+
+
+/*button:hover {*/
+/*    transform: translateY(-5px);*/
+/*    color: #c9a96e;*/
+/*    cursor: pointer;*/
+/*    text-decoration: underline #c9a96e;*/
+/*}*/
+
+
+#whosestatement:hover {
+    cursor: pointer;
+    border-color: #c9a96e;
+
+}
