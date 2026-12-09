@@ -185,9 +185,6 @@ templates = {
 REQUIRED = ["Q1", "Q2", "Q3", "Q4"]
 OPTIONAL = ["Q5", "Q6", "Q7", "Q8", "Q9"]
 
-random_suspects = random.sample(suspects, k=5)
-
-
 # Helper functions
 def to_minutes(time: str):
     time_part, ampm = time.strip().rsplit(" ", 1)
@@ -250,7 +247,7 @@ def generate_case():
     setting = random.choice(settings)
     roled_people = {}
     suspect_claims = {}
-    liar, witness, red_herring = random.sample(random_suspects, k=3)
+    liar, witness, red_herring = random.sample(suspects, k=3)
     liar_claims = []
     roled_people["Liar"] = liar
     roled_people["Witness"] = witness

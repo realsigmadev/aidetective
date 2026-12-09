@@ -26,6 +26,8 @@ def start():
         "notebook": [],
         "questions_left": 12,
         "won": False,
+        "accusation": None,
+        "witness": None,
     }
     session["gameid"] = gameid
 
@@ -147,7 +149,6 @@ def accuse_get():
 def accuse_post():
     gameid = session.get("gameid")
     game = GAMES.get(gameid)
-    game_won = game["won"]
 
     accused_name = request.form["liarsuspect"]
     evidence_name = request.form["witnessuspect"]
