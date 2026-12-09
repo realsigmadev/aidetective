@@ -30,6 +30,9 @@ def start():
         "witness": None,
     }
     session["gameid"] = gameid
+    
+    if session.get("is_made"):
+        session["is_made"] = False
 
     return redirect(url_for("play"))
 
@@ -38,6 +41,9 @@ def start():
 def play():
     gameid = session.get("gameid")
     game = GAMES.get(gameid)
+
+    if game is None:
+        return redirect(url_for("start"))
 
     return render_template(
         "play.html",
@@ -62,12 +68,19 @@ def ask():
     game = GAMES.get(gameid)
     already_made = False
 
+    if game is None:
+        return redirect(url_for("start"))
+
     if game["questions_left"] <= 0:
         return redirect(url_for("play"))
     else:
-        dialogue = game["case"]["dialogue"][request.form.get("suspect")][
-            int(request.form.get("questionindex"))
-        ]
+        if request.form.get("suspect") is None:
+            return redirect(url_for("play"))
+        elif int(request.form.get("questionindex")) > 8 and int(request.form.get("questionindex")) >= 1:
+            dialogue = game["case"]["dialogue"][request.form.get("suspect")][
+                int(request.form.get("questionindex"))
+            ]
+
 
         if not game["notebook"]:
             game["notebook"].append(
@@ -94,7 +107,7 @@ def ask():
                     session["is_made"] = False
                     already_made = False
 
-            if already_made == False:
+            if not already_made:
                 game["notebook"].append(
                     {
                         "name": request.form.get("suspect"),
@@ -114,13 +127,18 @@ def pin():
     gameid = session.get("gameid")
     game = GAMES.get(gameid)
 
+    if game is None:
+        return redirect(url_for("start"))
+
     entry_index = int(request.form.get("entry-index"))
+
+    if entry_index is None or entry_index > 12 or entry_index < 0 or entry_index >= len(game["notebook"]):
+        return redirect(url_for("play"))
 
     game["notebook"][entry_index]["pinned"] = not game["notebook"][entry_index][
         "pinned"
     ]
-    params = {"suspect": request.form.get("suspect")}
-    params["scroll"] = "bottom"
+    params = {"suspect": request.form.get("suspect"), "scroll": "bottom"}
 
     return redirect(url_for("play", **params))
 
@@ -130,18 +148,31 @@ def addnote():
     gameid = session.get("gameid")
     game = GAMES.get(gameid)
 
+    if game is None:
+        return redirect(url_for("start"))
+
     noteindex = int(request.form.get("pinnednotesi"))
+
+    if noteindex > 12 or noteindex is None:
+        return redirect(url_for("play"))
+
     note = request.form.get("notefornote")
     game["notebook"][noteindex]["note"] = note
 
-    params = {"suspect": request.form.get("suspect")}
-    params["scroll"] = "bottom"
+    if len(note) > 50:
+        note = note[:50]
+
+    params = {"suspect": request.form.get("suspect"), "scroll": "bottom"}
 
     return redirect(url_for("play", **params))
 
 
 @app.route("/accuse", methods=["GET"])
 def accuse_get():
+    gameid = session.get("gameid")
+    game = GAMES.get(gameid)
+    if game is None:
+        return redirect(url_for("start"))
     return render_template("accuse.html", suspects=suspects)
 
 
@@ -150,10 +181,18 @@ def accuse_post():
     gameid = session.get("gameid")
     game = GAMES.get(gameid)
 
+    if game is None:
+        return redirect(url_for("start"))
+
     accused_name = request.form["liarsuspect"]
     evidence_name = request.form["witnessuspect"]
 
+    if accused_name == evidence_name:
+        return redirect(url_for("accuse"))
+
     params = {"accused": accused_name, "evidence": evidence_name}
+
+
 
     if (
         accused_name == game["case"]["liar"]
@@ -170,7 +209,12 @@ def accuse_post():
 def reveal():
     gameid = session.get("gameid")
     game = GAMES.get(gameid)
+
+    if game is None:
+        return redirect(url_for("start"))
+
     game_won = game["won"]
+
 
     return render_template(
         "reveal.html",
